@@ -1,0 +1,89 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "./ui/button";
+import {
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "./ui/form";
+import { Input } from "./ui/input";
+
+const bookSchema = z.object({
+	id: z.optional(z.number()),
+	title: z.string().min(1, "Title should be at least 1 character long"),
+	author: z
+		.string()
+		.min(1, "Author should be at least 1 character long")
+		.max(100, "Author should be at most 100 characters long"),
+});
+
+export type Book = z.infer<typeof bookSchema>;
+
+interface BookFormProps {
+	book?: Book;
+}
+
+export function BookForm({ book }: BookFormProps) {
+	const bookForm = useForm<z.infer<typeof bookSchema>>({
+		// biome-ignore lint/suspicious/noExplicitAny: <This is a Zod/resolver version mismatch. Quick local fix: cast the schema when calling zodResolver.>
+		resolver: zodResolver(bookSchema as any),
+		defaultValues: {
+			id: book?.id || undefined,
+			author: book?.author || "",
+			title: book?.title || "",
+		},
+	});
+
+	useEffect(() => {
+		bookForm.reset(book);
+	}, [book, bookForm.reset]);
+
+	const onSubmit = (data: z.infer<typeof bookSchema>) => {
+		console.log(data);
+	};
+
+	return (
+		<Form {...bookForm}>
+			<form onSubmit={bookForm.handleSubmit(onSubmit)}>
+				<FormField
+					control={bookForm.control}
+					name="title"
+					render={({ field }) => (
+						<FormItem className="py-3">
+							<FormLabel>Title</FormLabel>
+							<FormControl>
+								<Input placeholder="Title" {...field} />
+							</FormControl>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<FormField
+					control={bookForm.control}
+					name="author"
+					render={({ field }) => (
+						<FormItem className="py-3">
+							<FormLabel>Author</FormLabel>
+							<FormControl>
+								<Input placeholder="Author" {...field} />
+							</FormControl>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<div className="pt-3">
+					<Button className="py-3" type="submit">
+						Submit
+					</Button>
+				</div>
+			</form>
+		</Form>
+	);
+}

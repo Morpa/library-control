@@ -5,23 +5,26 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { type Book, BookForm } from "./book-form";
 
-export function Modal({
+export function BookModal({
 	modalOpen,
 	setModalOpen,
+	book,
 }: {
 	modalOpen: boolean;
 	setModalOpen: (open: boolean) => void;
+	book?: Book;
 }) {
 	return (
 		<Dialog open={modalOpen} onOpenChange={setModalOpen}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Are you absolutely sure?</DialogTitle>
+					<DialogTitle>{book ? "Edit Book" : "Add Book"}</DialogTitle>
 					<DialogDescription>
-						This action cannot be undone. This will permanently delete your
-						account and remove your data from our servers.
+						A form for adding/editing a book.
 					</DialogDescription>
+					<BookForm book={book} />
 				</DialogHeader>
 			</DialogContent>
 		</Dialog>

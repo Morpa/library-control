@@ -14,38 +14,61 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { Modal } from "./components/modal";
+import type { Book } from "./components/book-form";
+import { BookModal } from "./components/book-modal";
+import { DeleteBookDialog } from "./components/delete-book-dialog";
 import { Button } from "./components/ui/button";
 
-const testData = [
+const testData: Book[] = [
 	{
 		id: 1,
 		title: "The Great Gatsby",
-		year: 1925,
+		author: "F. Scott Fitzgerald",
 	},
 	{
 		id: 2,
 		title: "To Kill a Mockingbird",
-		year: 1960,
+		author: "Harper Lee",
 	},
 	{
 		id: 3,
 		title: "1984",
-		year: 1949,
+		author: "George Orwell",
 	},
 ];
 
 export function App() {
 	const [modalOpen, setModalOpen] = useState(false);
+	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+	const [currentBook, setCurrentBook] = useState<Book | undefined>(undefined);
 
 	return (
 		<div className="w-full flex justify-center h-screen bg-gray-100">
-			<Modal modalOpen={modalOpen} setModalOpen={setModalOpen} />
+			<BookModal
+				modalOpen={modalOpen}
+				setModalOpen={setModalOpen}
+				book={currentBook}
+			/>
+
+			{currentBook && (
+				<DeleteBookDialog
+					open={deleteDialogOpen}
+					onOpenChange={setDeleteDialogOpen}
+					book={currentBook}
+				/>
+			)}
 
 			<div className="w-3/4 p-8 bg-white">
 				<div className="flex justify-between pb-8">
 					<h1 className="text-2xl">Books</h1>
-					<Button onClick={() => setModalOpen(true)}>Add book</Button>
+					<Button
+						onClick={() => {
+							setModalOpen(true);
+							setCurrentBook(undefined);
+						}}
+					>
+						Add book
+					</Button>
 				</div>
 
 				<Table>
@@ -62,7 +85,7 @@ export function App() {
 							<TableRow key={book.id}>
 								<TableCell>{book.id}</TableCell>
 								<TableCell>{book.title}</TableCell>
-								<TableCell>{book.year}</TableCell>
+								<TableCell>{book.author}</TableCell>
 								<TableCell>
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>
@@ -71,13 +94,20 @@ export function App() {
 										<DropdownMenuContent>
 											<DropdownMenuItem
 												className="cursor-pointer"
-												onClick={() => setModalOpen(true)}
+												onClick={() => {
+													setModalOpen(true);
+													setCurrentBook(book);
+												}}
 											>
 												Edit
 											</DropdownMenuItem>
 											<DropdownMenuItem
 												variant="destructive"
 												className="cursor-pointer"
+												onClick={() => {
+													setDeleteDialogOpen(true);
+													setCurrentBook(book);
+												}}
 											>
 												Delete
 											</DropdownMenuItem>
