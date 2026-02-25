@@ -11,7 +11,7 @@ Content-Type: application/json
 GET http://localhost:3000/books
 
 ###
-GET http://localhost:3000/book/7
+GET http://localhost:3000/book/9
 
 ###
 PUT  http://localhost:3000/book/7
