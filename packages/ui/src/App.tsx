@@ -1,3 +1,4 @@
+import type { BookSchema } from "@books/api/schemas";
 import { useQuery } from "@tanstack/react-query";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +16,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import type { Book } from "./components/book-form";
 import { BookModal } from "./components/book-modal";
 import { DeleteBookDialog } from "./components/delete-book-dialog";
 import { Button } from "./components/ui/button";
@@ -24,9 +24,9 @@ import { fetchBooks } from "./data/books";
 export function App() {
 	const [modalOpen, setModalOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-	const [currentBook, setCurrentBook] = useState<Book | undefined>(undefined);
+	const [currentBook, setCurrentBook] = useState<BookSchema>();
 
-	const { data: books } = useQuery<Array<Book>>({
+	const { data: books } = useQuery<Array<BookSchema>>({
 		queryKey: ["books"],
 		queryFn: fetchBooks,
 		initialData: [],

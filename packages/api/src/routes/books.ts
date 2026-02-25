@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { eq } from "drizzle-orm";
+import { DrizzleQueryError, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Hono } from "hono";
 import { createBookSchema, idSchema, updateBookSchema } from "../db/index.js";
@@ -17,24 +17,33 @@ const db = drizzle(databaseUrl);
 
 const booksRoute = new Hono()
 	.get("/", async (c) => {
-		const books = await db.select().from(booksTable);
-		return c.json(books, { status: 200 });
+		try {
+			const books = await db.select().from(booksTable);
+			return c.json(books, { status: 200 });
+		} catch (err) {
+			if (err instanceof DrizzleQueryError) {
+				return c.json({ error: "Database error", details: err.message }, 500);
+			}
+			return c.json({ error: "Failed to fetch books" }, 500);
+		}
 	})
 	.get("/:id", zValidator("param", idSchema), async (c) => {
 		const { id } = c.req.valid("param");
 
-		console.log(id);
+		try {
+			const books = await db
+				.select()
+				.from(booksTable)
+				.where(eq(booksTable.id, id))
+				.limit(1);
 
-		const book = await db
-			.select()
-			.from(booksTable)
-			.where(eq(booksTable.id, id));
-
-		if (book.length === 0) {
-			return c.json(`Book with ID ${id} not found`, { status: 404 });
+			return c.json(books[0], { status: 200 });
+		} catch (err) {
+			if (err instanceof DrizzleQueryError) {
+				return c.json({ error: "Database error", details: err.message }, 500);
+			}
+			return c.json({ error: "Failed to fetch book" }, 500);
 		}
-
-		return c.json(book, { status: 200 });
 	})
 	.post("/", zValidator("json", createBookSchema), async (c) => {
 		const { author, title, year } = c.req.valid("json");
@@ -45,9 +54,15 @@ const booksRoute = new Hono()
 			author,
 		};
 
-		const result = await db.insert(booksTable).values(newBook).returning();
-
-		return c.json(result, { status: 200 });
+		try {
+			const result = await db.insert(booksTable).values(newBook).returning();
+			return c.json(result, { status: 200 });
+		} catch (err) {
+			if (err instanceof DrizzleQueryError) {
+				return c.json({ error: "Database error", details: err.message }, 500);
+			}
+			return c.json({ error: "Failed to create a book" }, 500);
+		}
 	})
 	.put(
 		"/:id",
@@ -57,32 +72,37 @@ const booksRoute = new Hono()
 			const { id } = c.req.valid("param");
 			const data = c.req.valid("json");
 
-			const result = await db
-				.update(booksTable)
-				.set(data)
-				.where(eq(booksTable.id, id))
-				.returning();
+			try {
+				const updatedBook = await db
+					.update(booksTable)
+					.set(data)
+					.where(eq(booksTable.id, id))
+					.returning();
 
-			if (result.length === 0) {
-				return c.json(`Book with ID ${id} not found`, { status: 404 });
+				return c.json(updatedBook, { status: 200 });
+			} catch (err) {
+				if (err instanceof DrizzleQueryError) {
+					return c.json({ error: "Database error", details: err.message }, 500);
+				}
+				return c.json({ error: "Failed to update book" }, 500);
 			}
-
-			return c.json(result, { status: 200 });
 		},
 	)
 	.delete("/:id", zValidator("param", idSchema), async (c) => {
 		const { id } = c.req.valid("param");
+		try {
+			const deletedBook = await db
+				.delete(booksTable)
+				.where(eq(booksTable.id, id))
+				.returning();
 
-		const result = await db
-			.delete(booksTable)
-			.where(eq(booksTable.id, id))
-			.returning();
-
-		if (result.length === 0) {
-			return c.json(`Book with ID ${id} not found`, { status: 404 });
+			return c.json(deletedBook, { status: 200 });
+		} catch (err) {
+			if (err instanceof DrizzleQueryError) {
+				return c.json({ error: "Database error", details: err.message }, 500);
+			}
+			return c.json({ error: "Failed to delete book" }, 500);
 		}
-
-		return c.json({ status: 200 });
 	});
 
 export default booksRoute;

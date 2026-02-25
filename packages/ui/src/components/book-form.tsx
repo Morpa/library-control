@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import { submitBook, updateBook } from "@/data/books";
 import { queryClient } from "@/main";
 import { Button } from "./ui/button";
@@ -22,16 +23,16 @@ import { Input } from "./ui/input";
 
 interface BookFormProps {
 	book?: BookSchema;
-	setModalOpen: (open: boolean) => void;
+	onOpenChange: (open: boolean) => void;
 }
 
-export function BookForm({ book, setModalOpen }: BookFormProps) {
+export function BookForm({ book, onOpenChange }: BookFormProps) {
 	const bookForm = useForm<CreateBookSchema>({
 		resolver: zodResolver(createBookSchema),
 		defaultValues: {
-			author: book?.author || "",
-			year: book?.year || 2026,
-			title: book?.title || "",
+			title: book ? book.title : "",
+			author: book ? book.author : "",
+			year: book ? book.year : 2025,
 		},
 	});
 
@@ -42,16 +43,24 @@ export function BookForm({ book, setModalOpen }: BookFormProps) {
 	const createBookMutation = useMutation({
 		mutationFn: submitBook,
 		onSuccess: () => {
+			toast.success("Book has been created successfully!");
 			queryClient.invalidateQueries({ queryKey: ["books"] });
-			setModalOpen(false);
+			onOpenChange(false);
+		},
+		onError: () => {
+			toast.error("Oops, something went wrong");
 		},
 	});
 
 	const updateBookMutation = useMutation({
 		mutationFn: updateBook,
 		onSuccess: () => {
+			toast.success("Book has been updated successfully!");
 			queryClient.invalidateQueries({ queryKey: ["books"] });
-			setModalOpen(false);
+			onOpenChange(false);
+		},
+		onError: () => {
+			toast.error("Oops, something went wrong");
 		},
 	});
 
@@ -88,7 +97,6 @@ export function BookForm({ book, setModalOpen }: BookFormProps) {
 						</FormItem>
 					)}
 				/>
-
 				<FormField
 					control={bookForm.control}
 					name="author"
@@ -102,7 +110,6 @@ export function BookForm({ book, setModalOpen }: BookFormProps) {
 						</FormItem>
 					)}
 				/>
-
 				<FormField
 					control={bookForm.control}
 					name="year"
@@ -111,11 +118,11 @@ export function BookForm({ book, setModalOpen }: BookFormProps) {
 							<FormLabel>Year</FormLabel>
 							<FormControl>
 								<Input
+									placeholder="1998"
 									type="number"
-									placeholder="Year"
 									{...field}
 									onChange={(e) => {
-										// biome-ignore lint/correctness/useParseIntRadix: <Not needed in this context>
+										// biome-ignore lint/correctness/useParseIntRadix: <for simplicity, we know the input will always be a valid number.>
 										field.onChange(parseInt(e.target.value));
 									}}
 								/>
@@ -124,7 +131,6 @@ export function BookForm({ book, setModalOpen }: BookFormProps) {
 						</FormItem>
 					)}
 				/>
-
 				<div className="pt-3">
 					<Button className="py-3" type="submit">
 						Submit

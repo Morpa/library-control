@@ -1,4 +1,6 @@
+import type { BookSchema } from "@books/api/schemas";
 import { useMutation } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,12 +11,11 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { deleteBook } from "@/data/books";
 import { queryClient } from "@/main";
-import { deleteBook } from "../data/books";
-import type { Book } from "./book-form";
 
 interface DeleteBookDialogProps {
-	book: Book;
+	book: BookSchema;
 	onOpenChange: (open: boolean) => void;
 	open: boolean;
 }
@@ -23,29 +24,32 @@ export function DeleteBookDialog({ book, ...props }: DeleteBookDialogProps) {
 	const deleteBookMutation = useMutation({
 		mutationFn: deleteBook,
 		onSuccess: () => {
+			toast.success("Book has been deleted successfully!");
 			queryClient.invalidateQueries({ queryKey: ["books"] });
-			props.onOpenChange(false);
+		},
+		onError: () => {
+			toast.error("Oops, something went wrong");
 		},
 	});
 
-	const handleDelete = () => {
-		// biome-ignore lint/style/noNonNullAssertion: <for simplicity, we know the book will always have an id.>
-		deleteBookMutation.mutateAsync(book.id!);
+	const handleClick = () => {
+		// biome-ignore lint/style/noNonNullAssertion: <we know that book.id will always be defined.>
+		deleteBookMutation.mutate(book.id!);
 	};
 
 	return (
 		<AlertDialog {...props}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+					<AlertDialogTitle>Confirm delete</AlertDialogTitle>
 					<AlertDialogDescription>
-						This action cannot be undone. This will permanently delete{" "}
-						<span className="font-bold">{book.title}</span> from your library.
+						This will permanently delete
+						<span className="font-bold">{book.title}</span>
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel>Cancel</AlertDialogCancel>
-					<AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+					<AlertDialogAction onClick={handleClick}>Confirm</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>

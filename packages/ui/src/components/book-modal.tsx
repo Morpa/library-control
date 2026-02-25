@@ -1,3 +1,4 @@
+import type { BookSchema } from "@books/api/schemas";
 import {
 	Dialog,
 	DialogContent,
@@ -5,7 +6,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { type Book, BookForm } from "./book-form";
+import { BookForm } from "./book-form";
 
 export function BookModal({
 	modalOpen,
@@ -14,7 +15,7 @@ export function BookModal({
 }: {
 	modalOpen: boolean;
 	setModalOpen: (open: boolean) => void;
-	book?: Book;
+	book?: BookSchema;
 }) {
 	return (
 		<Dialog open={modalOpen} onOpenChange={setModalOpen}>
@@ -24,7 +25,7 @@ export function BookModal({
 					<DialogDescription>
 						A form for adding/editing a book.
 					</DialogDescription>
-					<BookForm book={book} setModalOpen={setModalOpen} />
+					<BookForm book={book} onOpenChange={setModalOpen} />
 				</DialogHeader>
 			</DialogContent>
 		</Dialog>
