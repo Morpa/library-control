@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -8,6 +9,8 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { queryClient } from "@/main";
+import { deleteBook } from "../data/books";
 import type { Book } from "./book-form";
 
 interface DeleteBookDialogProps {
@@ -17,6 +20,19 @@ interface DeleteBookDialogProps {
 }
 
 export function DeleteBookDialog({ book, ...props }: DeleteBookDialogProps) {
+	const deleteBookMutation = useMutation({
+		mutationFn: deleteBook,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["books"] });
+			props.onOpenChange(false);
+		},
+	});
+
+	const handleDelete = () => {
+		// biome-ignore lint/style/noNonNullAssertion: <for simplicity, we know the book will always have an id.>
+		deleteBookMutation.mutateAsync(book.id!);
+	};
+
 	return (
 		<AlertDialog {...props}>
 			<AlertDialogContent>
@@ -29,7 +45,7 @@ export function DeleteBookDialog({ book, ...props }: DeleteBookDialogProps) {
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel>Cancel</AlertDialogCancel>
-					<AlertDialogAction>Continue</AlertDialogAction>
+					<AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>

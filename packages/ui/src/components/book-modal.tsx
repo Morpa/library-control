@@ -24,7 +24,7 @@ export function BookModal({
 					<DialogDescription>
 						A form for adding/editing a book.
 					</DialogDescription>
-					<BookForm book={book} />
+					<BookForm book={book} setModalOpen={setModalOpen} />
 				</DialogHeader>
 			</DialogContent>
 		</Dialog>

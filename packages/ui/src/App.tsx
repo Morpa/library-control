@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -18,32 +19,18 @@ import type { Book } from "./components/book-form";
 import { BookModal } from "./components/book-modal";
 import { DeleteBookDialog } from "./components/delete-book-dialog";
 import { Button } from "./components/ui/button";
-
-const testData: Book[] = [
-	{
-		id: 1,
-		title: "The Great Gatsby",
-		author: "F. Scott Fitzgerald",
-		year: 1925,
-	},
-	{
-		id: 2,
-		title: "To Kill a Mockingbird",
-		author: "Harper Lee",
-		year: 1960,
-	},
-	{
-		id: 3,
-		title: "1984",
-		author: "George Orwell",
-		year: 1949,
-	},
-];
+import { fetchBooks } from "./data/books";
 
 export function App() {
 	const [modalOpen, setModalOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 	const [currentBook, setCurrentBook] = useState<Book | undefined>(undefined);
+
+	const { data: books } = useQuery<Array<Book>>({
+		queryKey: ["books"],
+		queryFn: fetchBooks,
+		initialData: [],
+	});
 
 	return (
 		<div className="w-full flex justify-center h-screen bg-gray-100">
@@ -85,7 +72,7 @@ export function App() {
 						</TableRow>
 					</TableHeader>
 					<TableBody>
-						{testData.map((book) => (
+						{books?.map((book) => (
 							<TableRow key={book.id}>
 								<TableCell>{book.id}</TableCell>
 								<TableCell>{book.title}</TableCell>
