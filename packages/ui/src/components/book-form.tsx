@@ -16,6 +16,7 @@ import { Input } from "./ui/input";
 const bookSchema = z.object({
 	id: z.optional(z.number()),
 	title: z.string().min(1, "Title should be at least 1 character long"),
+	year: z.number().int().min(0, "Year should be a positive integer"),
 	author: z
 		.string()
 		.min(1, "Author should be at least 1 character long")
@@ -35,6 +36,7 @@ export function BookForm({ book }: BookFormProps) {
 		defaultValues: {
 			id: book?.id || undefined,
 			author: book?.author || "",
+			year: book?.year || undefined,
 			title: book?.title || "",
 		},
 	});
@@ -72,6 +74,20 @@ export function BookForm({ book }: BookFormProps) {
 							<FormLabel>Author</FormLabel>
 							<FormControl>
 								<Input placeholder="Author" {...field} />
+							</FormControl>
+							<FormMessage />
+						</FormItem>
+					)}
+				/>
+
+				<FormField
+					control={bookForm.control}
+					name="year"
+					render={({ field }) => (
+						<FormItem className="py-3">
+							<FormLabel>Year</FormLabel>
+							<FormControl>
+								<Input type="number" placeholder="Year" {...field} />
 							</FormControl>
 							<FormMessage />
 						</FormItem>

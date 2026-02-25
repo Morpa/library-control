@@ -2,22 +2,22 @@ POST http://localhost:3000/book
 Content-Type: application/json
 
 {
-  "title": "Man and Machine",
-  "year": 2017
+  "title": "Dependency Injection in .NET",
+  "year": 2017,
+  "author": "Mark Seemann"
 }
 
 ###
 GET http://localhost:3000/books
 
 ###
-GET http://localhost:3000/book/1
+GET http://localhost:3000/book/7
 
 ###
-PUT  http://localhost:3000/book/1
+PUT  http://localhost:3000/book/7
 Content-Type: application/json
 
 {
-  "title": "Deep Work New Edition",
   "year": 2018
 }
 

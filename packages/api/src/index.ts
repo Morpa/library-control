@@ -47,6 +47,7 @@ app.post("/book", async (c) => {
 	const newBook: typeof booksTable.$inferInsert = {
 		title: body.title,
 		year: body.year,
+		author: body.author,
 	};
 
 	const result = await db.insert(booksTable).values(newBook).returning();
@@ -61,6 +62,7 @@ app.put("/book/:bookId", async (c) => {
 	const updatedBook: Partial<typeof booksTable.$inferInsert> = {
 		title: body.title,
 		year: body.year,
+		author: body.author,
 	};
 
 	const result = await db

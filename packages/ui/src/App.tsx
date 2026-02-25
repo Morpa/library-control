@@ -24,16 +24,19 @@ const testData: Book[] = [
 		id: 1,
 		title: "The Great Gatsby",
 		author: "F. Scott Fitzgerald",
+		year: 1925,
 	},
 	{
 		id: 2,
 		title: "To Kill a Mockingbird",
 		author: "Harper Lee",
+		year: 1960,
 	},
 	{
 		id: 3,
 		title: "1984",
 		author: "George Orwell",
+		year: 1949,
 	},
 ];
 
@@ -76,6 +79,7 @@ export function App() {
 						<TableRow>
 							<TableHead className="w-25">Id</TableHead>
 							<TableHead>Title</TableHead>
+							<TableHead>Author</TableHead>
 							<TableHead>Year</TableHead>
 							<TableHead>Actions</TableHead>
 						</TableRow>
@@ -86,6 +90,7 @@ export function App() {
 								<TableCell>{book.id}</TableCell>
 								<TableCell>{book.title}</TableCell>
 								<TableCell>{book.author}</TableCell>
+								<TableCell>{book.year}</TableCell>
 								<TableCell>
 									<DropdownMenu>
 										<DropdownMenuTrigger asChild>

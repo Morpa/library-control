@@ -15,6 +15,13 @@
       "when": 1771945457171,
       "tag": "0001_polite_wolf_cub",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1772005109612,
+      "tag": "0002_skinny_luke_cage",
+      "breakpoints": true
     }
   ]
 }
